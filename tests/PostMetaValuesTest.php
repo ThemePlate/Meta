@@ -116,13 +116,15 @@ class PostMetaValuesTest extends WP_UnitTestCase {
 		return $matches[1] ?? '';
 	}
 
-	public function test_saving_false_stores_a_null_row_and_renders_the_default(): void {
+	public function test_saving_false_stores_an_empty_string_row_and_renders_the_default(): void {
 		global $wpdb;
 
 		$this->save( array( self::KEY => false ) );
 
-		$this->assertTrue( metadata_exists( 'post', $this->post_id, self::KEY ) );
-		$this->assertNull( $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM $wpdb->postmeta WHERE post_id = %d AND meta_key = %s", $this->post_id, self::KEY ) ) );
+		$this->assertSame(
+			array( array( 'meta_value' => '' ) ),
+			$wpdb->get_results( $wpdb->prepare( "SELECT meta_value FROM $wpdb->postmeta WHERE post_id = %d AND meta_key = %s", $this->post_id, self::KEY ), ARRAY_A )
+		);
 		$this->assertSame( '', get_post_meta( $this->post_id, self::KEY, true ) );
 		$this->assertSame( '5', $this->rendered_value() );
 	}
