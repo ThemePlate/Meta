@@ -27,4 +27,12 @@ class MetaHelpers {
 
 	}
 
+
+	/** @param mixed $value */
+	public static function is_empty_value( $value ): bool {
+
+		return null === $value || '' === $value || array() === $value;
+
+	}
+
 }

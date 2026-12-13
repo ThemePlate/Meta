@@ -48,4 +48,27 @@ class MetaHelpersTest extends WP_UnitTestCase {
 
 		$this->assertSame( $expected, MetaHelpers::default( '', 1, $meta_key, true, $meta_type ) );
 	}
+
+	/** @return array<string, array{mixed, bool}> */
+	public static function for_empty_values(): array {
+		return array(
+			'null'               => array( null, true ),
+			'empty string'       => array( '', true ),
+			'empty array'        => array( array(), true ),
+			'string zero'        => array( '0', false ),
+			'integer zero'       => array( 0, false ),
+			'float zero'         => array( 0.0, false ),
+			'false'              => array( false, false ),
+			'space'              => array( ' ', false ),
+			'array of empty one' => array( array( '' ), false ),
+		);
+	}
+
+	/**
+	 * @param mixed $value
+	 * @dataProvider for_empty_values
+	 */
+	public function test_is_empty_value( $value, bool $expected ): void {
+		$this->assertSame( $expected, MetaHelpers::is_empty_value( $value ) );
+	}
 }
