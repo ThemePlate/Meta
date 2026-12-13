@@ -102,7 +102,7 @@ abstract class BaseMeta extends Form {
 
 			if ( is_array( $updated ) ) {
 				$updated = BoxHelper::prepare_save( $updated );
-				$updated = array_filter( $updated );
+				$updated = array_filter( $updated, fn( $value ) => ! MetaHelpers::is_empty_value( $value ) );
 			}
 
 			if ( $field->get_config( 'repeatable' ) ) {
@@ -116,7 +116,11 @@ abstract class BaseMeta extends Form {
 					add_metadata( $this->object_type, $object_id, $key, $value );
 				}
 			} else {
-				if ( ! $stored && ! $updated ) {
+				if ( MetaHelpers::is_empty_value( $updated ) ) {
+					if ( ! MetaHelpers::is_empty_value( $stored ) ) {
+						delete_metadata( $this->object_type, $object_id, $key, $stored );
+					}
+
 					continue;
 				}
 
@@ -124,11 +128,7 @@ abstract class BaseMeta extends Form {
 					continue;
 				}
 
-				if ( $updated ) {
-					update_metadata( $this->object_type, $object_id, $key, $updated, $stored );
-				} else {
-					delete_metadata( $this->object_type, $object_id, $key, $stored );
-				}
+				update_metadata( $this->object_type, $object_id, $key, $updated, $stored );
 			}
 		}
 
