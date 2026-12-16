@@ -14,6 +14,8 @@ class MenuMetaTest extends WP_UnitTestCase {
 	private MenuMeta $meta_box;
 
 	public function setUp(): void {
+		parent::setUp();
+
 		$this->meta_box = new MenuMeta( 'Test' );
 	}
 

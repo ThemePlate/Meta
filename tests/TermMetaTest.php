@@ -14,6 +14,8 @@ class TermMetaTest extends WP_UnitTestCase {
 	private TermMeta $meta_box;
 
 	public function setUp(): void {
+		parent::setUp();
+
 		$this->meta_box = new TermMeta( 'Test' );
 	}
 

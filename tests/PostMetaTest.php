@@ -14,6 +14,8 @@ class PostMetaTest extends WP_UnitTestCase {
 	private PostMeta $meta_box;
 
 	public function setUp(): void {
+		parent::setUp();
+
 		$this->meta_box = new PostMeta( 'Test' );
 	}
 
