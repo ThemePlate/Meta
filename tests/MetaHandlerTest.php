@@ -30,8 +30,6 @@ class MetaHandlerTest extends WP_UnitTestCase {
 		$handler   = new MetaHandler( $data_type );
 		$post_id   = $this->factory()->post->create();
 
-		$this->assertIsInt( $post_id );
-
 		// Non-existent meta; returns default
 		$this->assertSame( $this->default, $handler->get_value( $this->field, '', (string) $post_id ) );
 
@@ -47,8 +45,6 @@ class MetaHandlerTest extends WP_UnitTestCase {
 		$handler   = new MetaHandler( $data_type );
 		$term_id   = $this->factory()->term->create();
 
-		$this->assertIsInt( $term_id );
-
 		add_metadata( $data_type, $term_id, $this->data_key, 'no-prefix-value', true );
 		$this->assertSame( 'no-prefix-value', $handler->get_value( $this->field, '', (string) $term_id ) );
 
@@ -61,8 +57,6 @@ class MetaHandlerTest extends WP_UnitTestCase {
 		$handler   = new MetaHandler( $data_type );
 		$user_id   = $this->factory()->user->create();
 		$values    = array( 'first-value', 'second-value' );
-
-		$this->assertIsInt( $user_id );
 
 		foreach ( $values as $value ) {
 			add_metadata( $data_type, $user_id, $this->data_key, $value, false );

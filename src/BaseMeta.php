@@ -106,7 +106,7 @@ abstract class BaseMeta extends Form {
 			}
 
 			if ( $field->get_config( 'repeatable' ) ) {
-				delete_metadata( $this->object_type, $object_id, $key );
+				delete_metadata( $this->object_type, absint( $object_id ), $key );
 
 				foreach ( $updated as $i => $value ) {
 					if ( 'i-x' === $i ) {
@@ -118,7 +118,7 @@ abstract class BaseMeta extends Form {
 			} else {
 				if ( MetaHelpers::is_empty_value( $updated ) ) {
 					if ( ! MetaHelpers::is_empty_value( $stored ) ) {
-						delete_metadata( $this->object_type, $object_id, $key, $stored );
+						delete_metadata( $this->object_type, absint( $object_id ), $key, $stored );
 					}
 
 					continue;
