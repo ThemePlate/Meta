@@ -16,6 +16,8 @@ class MetaHandlerTest extends WP_UnitTestCase {
 	private string $default  = 'important!';
 
 	public function setUp(): void {
+		parent::setUp();
+
 		$config = array( 'default' => $this->default );
 
 		if ( 'test_handling_repeatable' === $this->getName() ) {

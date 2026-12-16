@@ -14,6 +14,8 @@ class UserMetaTest extends WP_UnitTestCase {
 	private UserMeta $meta_box;
 
 	public function setUp(): void {
+		parent::setUp();
+
 		$this->meta_box = new UserMeta( 'Test' );
 	}
 
