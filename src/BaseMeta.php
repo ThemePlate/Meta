@@ -9,12 +9,14 @@
 
 namespace ThemePlate\Meta;
 
-use ThemePlate\Core\Config;
 use ThemePlate\Core\Fields;
 use ThemePlate\Core\Form;
 use ThemePlate\Core\Handler;
 use ThemePlate\Core\Helper\BoxHelper;
 use ThemePlate\Core\Helper\FieldsHelper;
+use ThemePlate\Core\Helper\FormHelper;
+use ThemePlate\Core\Helper\MetaHelper;
+use WP_Screen;
 
 abstract class BaseMeta extends Form {
 
@@ -23,13 +25,67 @@ abstract class BaseMeta extends Form {
 	protected string $object_type = '';
 
 
+	public function create(): void {
+
+		$this->register_box_hooks();
+		add_action( 'admin_footer', array( $this, 'maybe_wanted_page' ) );
+
+		$this->register();
+
+	}
+
+
+	/**
+	 * Hooks the box into its screens and its save action.
+	 */
+	protected function register_box_hooks(): void {
+	}
+
+
 	protected function register(): void {
 
-		if ( did_action( 'init' ) ) {
-			$this->register_meta();
-		} else {
-			add_action( 'init', array( $this, 'register_meta' ) ); // @codeCoverageIgnore
+		$this->defer_to_init( array( $this, 'register_meta' ) );
+
+	}
+
+
+	public function maybe_wanted_page(): void {
+
+		$screen = get_current_screen();
+
+		if ( null === $screen || ! $this->is_box_screen( $screen ) ) {
+			return;
 		}
+
+		if ( ! MetaHelper::should_display( $this->config, (string) $this->current_id ) ) {
+			return;
+		}
+
+		FormHelper::enqueue_assets( $screen->base . '.php' );
+
+	}
+
+
+	/**
+	 * Whether the box belongs on the screen, so its assets load there.
+	 */
+	protected function is_box_screen( WP_Screen $screen ): bool {
+
+		return false;
+
+	}
+
+
+	/**
+	 * Sets the current object, then tells whether its box shows.
+	 *
+	 * @param string $object_id Checked as given, after setting the current object to its integer value.
+	 */
+	protected function prepare_box( string $object_id ): bool {
+
+		$this->current_id = (int) $object_id;
+
+		return MetaHelper::should_display( $this->config, $object_id );
 
 	}
 
@@ -78,6 +134,30 @@ abstract class BaseMeta extends Form {
 		$data = $this->get_nonce_data( $object_id );
 
 		return isset( $_POST[ $data['name'] ] ) && wp_verify_nonce( $_POST[ $data['name'] ], $data['action'] );
+
+	}
+
+
+	/**
+	 * Saves the submitted values once the nonce and every capability check pass.
+	 *
+	 * @param int    $nonce_id        The id the form's nonce was made for: 0 on add-new screens.
+	 * @param int    $object_id       The object whose capabilities are checked and whose values are saved.
+	 * @param string ...$capabilities Checked in order against the object id.
+	 */
+	protected function save_checked( int $nonce_id, int $object_id, string ...$capabilities ): void {
+
+		if ( ! $this->can_save( $nonce_id ) ) {
+			return;
+		}
+
+		foreach ( $capabilities as $capability ) {
+			if ( ! current_user_can( $capability, $object_id ) ) {
+				return;
+			}
+		}
+
+		$this->save( $object_id );
 
 	}
 
@@ -131,33 +211,6 @@ abstract class BaseMeta extends Form {
 				update_metadata( $this->object_type, $object_id, $key, $updated, $stored );
 			}
 		}
-
-	}
-
-
-	public function get_config(): Config {
-
-		return new Config( $this->config['data_prefix'], $this->fields );
-
-	}
-
-
-	/**
-	 * @param array<mixed> $data
-	 * @return array<mixed>
-	 */
-	public function build_schema( array $data ): array {
-
-		if ( ! $this->fields instanceof Fields ) {
-			return $data;
-		}
-
-		$schema = FieldsHelper::build_schema( $this->fields, $this->config['data_prefix'] );
-
-		return array_merge(
-			$data,
-			$schema,
-		);
 
 	}
 

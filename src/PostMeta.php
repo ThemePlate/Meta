@@ -9,10 +9,9 @@
 
 namespace ThemePlate\Meta;
 
-use ThemePlate\Core\Helper\FormHelper;
-use ThemePlate\Core\Helper\MetaHelper;
 use ThemePlate\Meta\Traits\HasLocation;
 use WP_Post;
+use WP_Screen;
 
 class PostMeta extends BaseMeta {
 
@@ -22,29 +21,19 @@ class PostMeta extends BaseMeta {
 	protected string $object_type = 'post';
 
 
-	protected function initialize( array &$config ): void {
-	}
-
-
-	public function create(): void {
+	protected function register_box_hooks(): void {
 
 		foreach ( $this->locations as $post_type ) {
 			add_action( 'add_meta_boxes_' . $post_type, array( $this, 'add_box' ) );
 			add_action( 'save_post_' . $post_type, array( $this, 'save_data' ), 10, 2 );
 		}
 
-		add_action( 'admin_footer', array( $this, 'maybe_wanted_page' ) );
-
-		$this->register();
-
 	}
 
 
 	public function add_box( WP_Post $post ): void {
 
-		$this->current_id = $post->ID;
-
-		if ( ! MetaHelper::should_display( $this->config, (string) $this->current_id ) ) {
+		if ( ! $this->prepare_box( (string) $post->ID ) ) {
 			return;
 		}
 
@@ -66,40 +55,16 @@ class PostMeta extends BaseMeta {
 
 	public function save_data( int $object_id, WP_Post $post ): void {
 
-		if ( ! $this->can_save( $object_id ) ) {
-			return;
-		}
+		$capabilities = 'page' === $post->post_type ? array( 'edit_page', 'edit_post' ) : array( 'edit_post' );
 
-		if ( 'page' === $post->post_type && ! current_user_can( 'edit_page', $object_id ) ) {
-			return;
-		}
-
-		if ( ! current_user_can( 'edit_post', $object_id ) ) {
-			return;
-		}
-
-		$this->save( $object_id );
+		$this->save_checked( $object_id, $object_id, ...$capabilities );
 
 	}
 
 
-	public function maybe_wanted_page(): void {
+	protected function is_box_screen( WP_Screen $screen ): bool {
 
-		$screen = get_current_screen();
-
-		if ( null === $screen || 'post' !== $screen->base ) {
-			return;
-		}
-
-		if ( ! in_array( $screen->post_type, $this->locations, true ) ) {
-			return;
-		}
-
-		if ( ! MetaHelper::should_display( $this->config, (string) $this->current_id ) ) {
-			return;
-		}
-
-		FormHelper::enqueue_assets( $screen->base . '.php' );
+		return 'post' === $screen->base && in_array( $screen->post_type, $this->locations, true );
 
 	}
 

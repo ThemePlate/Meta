@@ -10,8 +10,7 @@
 namespace ThemePlate\Meta;
 
 use ThemePlate\Core\Helper\BoxHelper;
-use ThemePlate\Core\Helper\FormHelper;
-use ThemePlate\Core\Helper\MetaHelper;
+use WP_Screen;
 use WP_User;
 
 class UserMeta extends BaseMeta {
@@ -19,11 +18,7 @@ class UserMeta extends BaseMeta {
 	protected string $object_type = 'user';
 
 
-	protected function initialize( array &$config ): void {
-	}
-
-
-	public function create(): void {
+	protected function register_box_hooks(): void {
 
 		$priority = BoxHelper::get_priority( $this->config );
 
@@ -33,9 +28,6 @@ class UserMeta extends BaseMeta {
 		add_action( 'personal_options_update', array( $this, 'save_data' ) );
 		add_action( 'edit_user_profile_update', array( $this, 'save_data' ) );
 		add_action( 'edit_user_created_user', array( $this, 'save_data' ) );
-		add_action( 'admin_footer', array( $this, 'maybe_wanted_page' ) );
-
-		$this->register();
 
 	}
 
@@ -43,9 +35,7 @@ class UserMeta extends BaseMeta {
 	/** @param WP_User|string $user */
 	public function add_box( $user ): void {
 
-		$this->current_id = $user instanceof WP_User ? $user->ID : 0;
-
-		if ( ! MetaHelper::should_display( $this->config, (string) $this->current_id ) ) {
+		if ( ! $this->prepare_box( (string) ( $user instanceof WP_User ? $user->ID : 0 ) ) ) {
 			return;
 		}
 
@@ -58,38 +48,16 @@ class UserMeta extends BaseMeta {
 
 		$this->current_id = $object_id;
 
-		if ( 'edit_user_created_user' === current_action() ) {
-			$object_id = 0;
-		}
+		$nonce_id = 'edit_user_created_user' === current_action() ? 0 : $object_id;
 
-		if ( ! $this->can_save( $object_id ) ) {
-			return;
-		}
-
-		$object_id = $this->current_id;
-
-		if ( ! current_user_can( 'edit_user', $object_id ) ) {
-			return;
-		}
-
-		$this->save( $object_id );
+		$this->save_checked( $nonce_id, $object_id, 'edit_user' );
 
 	}
 
 
-	public function maybe_wanted_page(): void {
+	protected function is_box_screen( WP_Screen $screen ): bool {
 
-		$screen = get_current_screen();
-
-		if ( null === $screen || ! in_array( $screen->base, array( 'user', 'user-edit', 'profile' ), true ) ) {
-			return;
-		}
-
-		if ( ! MetaHelper::should_display( $this->config, (string) $this->current_id ) ) {
-			return;
-		}
-
-		FormHelper::enqueue_assets( $screen->base . '.php' );
+		return in_array( $screen->base, array( 'user', 'user-edit', 'profile' ), true );
 
 	}
 

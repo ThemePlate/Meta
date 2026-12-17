@@ -9,10 +9,9 @@
 
 namespace ThemePlate\Meta;
 
-use ThemePlate\Core\Handler;
-use ThemePlate\Core\Field;
+use ThemePlate\Core\StorageHandler;
 
-class MetaHandler extends Handler {
+class MetaHandler extends StorageHandler {
 
 	protected string $data_type;
 
@@ -24,19 +23,12 @@ class MetaHandler extends Handler {
 	}
 
 
-	public function get_value( Field $field, string $data_prefix, string $current_id ) {
+	protected function read( string $key, string $current_id, bool $single ): mixed {
 
-		$meta_key   = $field->data_key( $data_prefix );
-		$repeatable = $field->get_config( 'repeatable' );
-
-		$stored = get_metadata( $this->data_type, (int) $current_id, $meta_key, ! $repeatable );
+		$stored = get_metadata( $this->data_type, (int) $current_id, $key, $single ) ?? '';
 
 		// get_metadata() returns false for object id 0 (add-new screens) and when a short-circuit filter says so.
-		if ( false === $stored || MetaHelpers::is_empty_value( $stored ) ) {
-			return $field->get_config( 'default' );
-		}
-
-		return $stored;
+		return false === $stored ? null : $stored;
 
 	}
 
