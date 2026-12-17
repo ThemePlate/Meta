@@ -26,11 +26,16 @@
 		"test": "themeplate test"
 	},
 	"require": {
-		"php": "^7.4|^8.2",
-		"themeplate/core": "^2.17"
+		"php": "^8.2",
+		"themeplate/core": "^3"
 	},
 	"require-dev": {
-		"themeplate/tester": "^2.0"
+		"themeplate/tester": "^3"
+	},
+	"extra": {
+		"branch-alias": {
+			"dev-main": "3.x-dev"
+		}
 	},
 	"autoload": {
 		"psr-4": {
