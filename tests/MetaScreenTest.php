@@ -55,16 +55,12 @@ class MetaScreenTest extends WP_UnitTestCase {
 
 	/** @param array<string, mixed> $config */
 	private function meta_box( string $type, array $config = array() ): BaseMeta {
-		switch ( $type ) {
-			case 'post':
-				return ( new PostMeta( 'Screen', $config ) )->location( 'page' );
-			case 'term':
-				return ( new TermMeta( 'Screen', $config ) )->location( 'category' );
-			case 'user':
-				return new UserMeta( 'Screen', $config );
-			default:
-				return new MenuMeta( 'Screen', $config );
-		}
+		return match ( $type ) {
+			'post' => ( new PostMeta( 'Screen', $config ) )->location( 'page' ),
+			'term' => ( new TermMeta( 'Screen', $config ) )->location( 'category' ),
+			'user' => new UserMeta( 'Screen', $config ),
+			default => new MenuMeta( 'Screen', $config ),
+		};
 	}
 
 	/** @return array<string, array{string, string, string, string}> */
