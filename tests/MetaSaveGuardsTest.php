@@ -138,6 +138,9 @@ class MetaSaveGuardsTest extends WP_UnitTestCase {
 		$meta_box = new UserMeta( 'Guards' );
 		$user_id  = self::factory()->user->create();
 
+		// Only the box's own callback runs: core's profile callbacks expect a full profile form.
+		remove_all_actions( $action );
+
 		$meta_box->fields( self::FIELDS );
 		$meta_box->create();
 		$this->submit( 'themeplate', -1 === $nonce_id ? $user_id : $nonce_id );
