@@ -47,6 +47,12 @@ class MetaHandlerValuesTest extends WP_UnitTestCase {
 		$this->assertSame( '0', $this->handler->get_value( $this->field( false ), '', (string) $this->post_id ) );
 	}
 
+	public function test_the_object_id_is_read_as_an_integer(): void {
+		add_post_meta( $this->post_id, self::KEY, '7', true );
+
+		$this->assertSame( '7', $this->handler->get_value( $this->field( false ), '', $this->post_id . 'abc' ) );
+	}
+
 	public function test_a_stored_empty_string_returns_the_default(): void {
 		add_post_meta( $this->post_id, self::KEY, '', true );
 
