@@ -21,11 +21,12 @@
   for a scalar field, instead of skipping the save or deleting the saved value. A saved `0`
   shows in its field instead of the field's default, so saving the form again keeps it.
   Repeatable fields, multiple-value fields and groups keep their direct `0` entries instead
-  of dropping them, and a group keeps a direct `false` entry with its type. Submitting a blank value (`''` or an empty list) for a field that holds a saved `0`
-  deletes it; before, that `0` could not be cleared. A scalar `false` submitted from code
-  for a non-repeatable field is stored as an empty string and shows the field's default.
-  Fields missing from the submission are still left alone. Values that earlier saves
-  deleted or replaced with defaults are not restored.
+  of dropping them, and a group keeps a direct `false` entry with its type. Submitting a
+  blank value (`''` or an empty list) for a field that holds a saved `0` deletes it;
+  before, that `0` could not be cleared. A scalar `false` submitted from code for a
+  non-repeatable field is stored as an empty string and shows the field's default. Fields
+  missing from the submission are still left alone. Values that earlier saves deleted or
+  replaced with defaults are not restored.
 
   Zeros nested deeper, such as inside the rows of a repeatable group, and how a select
   shows a stored zero, follow Core: see
