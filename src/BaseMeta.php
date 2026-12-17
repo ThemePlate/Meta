@@ -142,6 +142,7 @@ abstract class BaseMeta extends Form {
 	 * Saves the submitted values once the nonce and every capability check pass.
 	 *
 	 * @param int    $nonce_id        The id the form's nonce was made for: 0 on add-new screens.
+	 * @param int    $object_id       The object whose capabilities are checked and whose values are saved.
 	 * @param string ...$capabilities Checked in order against the object id.
 	 */
 	protected function save_checked( int $nonce_id, int $object_id, string ...$capabilities ): void {
