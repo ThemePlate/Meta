@@ -13,13 +13,9 @@ use ThemePlate\Core\StorageHandler;
 
 class MetaHandler extends StorageHandler {
 
-	protected string $data_type;
-
-
-	public function __construct( string $data_type ) {
-
-		$this->data_type = $data_type;
-
+	public function __construct(
+		protected string $data_type,
+	) {
 	}
 
 
