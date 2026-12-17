@@ -33,3 +33,13 @@
   [Core's upgrade guide](https://github.com/ThemePlate/Core/blob/v3.0.0/UPGRADE.md#zero-and-false-values-are-saved).
 - Migrate: no code change.
 - Also in: v2.7.0
+
+#### Term meta saves under the term ID
+
+- Affects: sites with term meta boxes whose terms have a term_taxonomy_id that differs
+  from their term_id.
+- If not migrated: nothing fails. The `edit_term` capability check and every new save use
+  the term_id. Values that earlier saves wrote under a term_taxonomy_id stay where they
+  are and are not moved. The box reads by term_id, so those values do not show in the
+  intended term's box.
+- Migrate: no code change. Moving the old values is a site-specific decision.
