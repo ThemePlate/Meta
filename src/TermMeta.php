@@ -10,9 +10,8 @@
 namespace ThemePlate\Meta;
 
 use ThemePlate\Core\Helper\BoxHelper;
-use ThemePlate\Core\Helper\FormHelper;
-use ThemePlate\Core\Helper\MetaHelper;
 use ThemePlate\Meta\Traits\HasLocation;
+use WP_Screen;
 use WP_Term;
 
 class TermMeta extends BaseMeta {
@@ -23,11 +22,7 @@ class TermMeta extends BaseMeta {
 	protected string $object_type = 'term';
 
 
-	protected function initialize( array &$config ): void {
-	}
-
-
-	public function create(): void {
+	protected function register_box_hooks(): void {
 
 		$priority = BoxHelper::get_priority( $this->config );
 
@@ -37,19 +32,13 @@ class TermMeta extends BaseMeta {
 			add_action( 'saved_' . $taxonomy, array( $this, 'save_data' ), 10, 3 );
 		}
 
-		add_action( 'admin_footer', array( $this, 'maybe_wanted_page' ) );
-
-		$this->register();
-
 	}
 
 
 	/** @param WP_Term|string $tag */
 	public function add_box( $tag ): void {
 
-		$this->current_id = $tag instanceof WP_Term ? $tag->term_id : 0;
-
-		if ( ! MetaHelper::should_display( $this->config, (string) $this->current_id ) ) {
+		if ( ! $this->prepare_box( (string) ( $tag instanceof WP_Term ? $tag->term_id : 0 ) ) ) {
 			return;
 		}
 
@@ -60,36 +49,14 @@ class TermMeta extends BaseMeta {
 
 	public function save_data( int $term_id, int $tt_id, bool $update ): void {
 
-		if ( ! $this->can_save( $update ? $term_id : 0 ) ) {
-			return;
-		}
-
-		if ( ! current_user_can( 'edit_term', $term_id ) ) {
-			return;
-		}
-
-		$this->save( $term_id );
+		$this->save_checked( $update ? $term_id : 0, $term_id, 'edit_term' );
 
 	}
 
 
-	public function maybe_wanted_page(): void {
+	protected function is_box_screen( WP_Screen $screen ): bool {
 
-		$screen = get_current_screen();
-
-		if ( null === $screen || ! in_array( $screen->base, array( 'edit-tags', 'term' ), true ) ) {
-			return;
-		}
-
-		if ( ! in_array( $screen->taxonomy, $this->locations, true ) ) {
-			return;
-		}
-
-		if ( ! MetaHelper::should_display( $this->config, (string) $this->current_id ) ) {
-			return;
-		}
-
-		FormHelper::enqueue_assets( $screen->base . '.php' );
+		return in_array( $screen->base, array( 'edit-tags', 'term' ), true ) && in_array( $screen->taxonomy, $this->locations, true );
 
 	}
 

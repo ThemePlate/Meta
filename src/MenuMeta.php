@@ -10,8 +10,7 @@
 namespace ThemePlate\Meta;
 
 use ThemePlate\Core\Helper\BoxHelper;
-use ThemePlate\Core\Helper\FormHelper;
-use ThemePlate\Core\Helper\MetaHelper;
+use WP_Screen;
 
 class MenuMeta extends BaseMeta {
 
@@ -35,24 +34,19 @@ class MenuMeta extends BaseMeta {
 	}
 
 
-	public function create(): void {
+	protected function register_box_hooks(): void {
 
 		$priority = BoxHelper::get_priority( $this->config );
 
 		add_action( 'wp_nav_menu_item_custom_fields', array( $this, 'add_box' ), $priority );
 		add_action( 'save_post_nav_menu_item', array( $this, 'save_data' ) );
-		add_action( 'admin_footer', array( $this, 'maybe_wanted_page' ) );
-
-		$this->register();
 
 	}
 
 
 	public function add_box( string $item_id ): void {
 
-		$this->current_id = (int) $item_id;
-
-		if ( ! MetaHelper::should_display( $this->config, $item_id ) ) {
+		if ( ! $this->prepare_box( $item_id ) ) {
 			return;
 		}
 
@@ -65,32 +59,14 @@ class MenuMeta extends BaseMeta {
 
 		$this->current_id = $object_id;
 
-		if ( ! $this->can_save( $object_id ) ) {
-			return;
-		}
-
-		if ( ! current_user_can( 'edit_theme_options', $object_id ) ) {
-			return;
-		}
-
-		$this->save( $object_id );
+		$this->save_checked( $object_id, $object_id, 'edit_theme_options' );
 
 	}
 
 
-	public function maybe_wanted_page(): void {
+	protected function is_box_screen( WP_Screen $screen ): bool {
 
-		$screen = get_current_screen();
-
-		if ( null === $screen || 'nav-menus' !== $screen->base ) {
-			return;
-		}
-
-		if ( ! MetaHelper::should_display( $this->config, (string) $this->current_id ) ) {
-			return;
-		}
-
-		FormHelper::enqueue_assets( $screen->base . '.php' );
+		return 'nav-menus' === $screen->base;
 
 	}
 
