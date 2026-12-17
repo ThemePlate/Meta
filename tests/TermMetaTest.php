@@ -30,8 +30,8 @@ class TermMetaTest extends WP_UnitTestCase {
 	/** @return array<string, array{bool}> */
 	public static function for_term_ids(): array {
 		return array(
-			'term_taxonomy_id matches no term'         => array( false ),
-			'term_taxonomy_id is another term term_id' => array( true ),
+			'term_taxonomy_id matches no term' => array( false ),
+			'term_taxonomy_id is the term_id of another term' => array( true ),
 		);
 	}
 
