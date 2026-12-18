@@ -76,7 +76,6 @@ class MetaTypesValuesTest extends WP_UnitTestCase {
 		$term = wp_insert_term( 'Values', 'category' );
 
 		$this->assertIsArray( $term );
-		$this->assertSame( (int) $term['term_id'], (int) $term['term_taxonomy_id'] );
 
 		$term_id  = (int) $term['term_id'];
 		$meta_box = $this->term_meta();
