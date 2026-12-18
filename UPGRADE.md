@@ -43,3 +43,4 @@
   are and are not moved. The box reads by term_id, so those values do not show in the
   intended term's box.
 - Migrate: no code change. Moving the old values is a site-specific decision.
+- Also in: v2.7.1
