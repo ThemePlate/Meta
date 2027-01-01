@@ -44,3 +44,16 @@
   intended term's box.
 - Migrate: no code change. Moving the old values is a site-specific decision.
 - Also in: v2.7.1
+
+#### Fields are kept on an edit screen that was open for long
+
+- Affects: sites with post meta boxes, in the block and the classic editor.
+- If not migrated: nothing fails. The nonce of each box is renewed whenever WordPress renews
+  its own on an open edit screen, so a save from that screen stores the fields. Before, the
+  title and content were saved, the fields were not, and the editor was told that all was
+  well. When the nonce of a box is still not valid on save, nothing in that box is stored, as
+  before, and the editor now sees an error notice.
+- Migrate: no code change. A `show_on` or `hide_on` callback now also runs in the Heartbeat
+  request, where there is no current screen, so decide by the ID it receives. If it throws
+  there, the nonce of its box is not renewed.
+- Also in: v2.7.2
